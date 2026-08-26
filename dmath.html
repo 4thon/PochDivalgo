@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Division Algorithm Lab</title>
+  <style>
+    :root {
+      --bg: #f9fbff;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #ffffff;
+      --text: #1f2a44;
+      --muted: #5c6784;
+      --line: #d7e2f1;
+      --blue: #2d74ff;
+      --cyan: #38bdf8;
+      --mint: #6ee7b7;
+      --gold: #f6c453;
+      --rose: #ff7a8f;
+      --shadow: 0 24px 60px rgba(30, 54, 96, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(45, 116, 255, 0.08), transparent 30%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 25%),
+        linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page-shell {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .floating-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(45, 116, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 116, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.36), transparent 80%);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .math-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      perspective: 1200px;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(45, 116, 255, 0.18) 45%, rgba(45, 116, 255, 0.03) 75%);
+      border: 1px solid rgba(45, 116, 255, 0.1);
+      box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.9), 0 18px 40px rgba(45, 116, 255, 0.12);
+      animation: floatOrb 18s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+
+    .orb::after {
+      content: attr(data-symbol);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.4rem, 2vw, 2rem);
+      font-weight: 700;
+      color: rgba(31, 42, 68, 0.7);
+      transform: translateZ(30px);
+    }
+
+    .orb.one {
+      width: 160px;
+      height: 160px;
+      top: 8%;
+      left: 8%;
+    }
+
+    .orb.two {
+      width: 120px;
+      height: 120px;
+      top: 18%;
+      right: 16%;
+      animation-delay: -4s;
+    }
+
+    .orb.three {
+      width: 220px;
+      height: 220px;
+      bottom: 14%;
+      left: -3%;
+      animation-delay: -8s;
+    }
+
+    .orb.four {
+      width: 180px;
+      height: 180px;
+      bottom: 8%;
+      right: 5%;
+      animation-delay: -12s;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 5vw;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(215, 226, 241, 0.8);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: white;
+      box-shadow: 0 12px 25px rgba(45, 116, 255, 0.22);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links button,
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 0.9rem 1.2rem;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-links button:hover,
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), #5291ff);
+      color: white;
+      box-shadow: 0 16px 30px rgba(45, 116, 255, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(45, 116, 255, 0.08);
+      color: var(--blue);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--gold), #ffdf8c);
+      color: #6d4b00;
+      box-shadow: 0 16px 30px rgba(246, 196, 83, 0.22);
+    }
+
+    main {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+      padding-bottom: 4rem;
+    }
+
+    .hero {
+      min-height: calc(100vh - 78px);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 2rem;
+      padding: 2rem 0 4rem;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2.8rem, 6vw, 5.4rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+
+    .hero-copy p {
+      max-width: 640px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.8rem;
+    }
+
+    .hero-card {
+      position: relative;
+      padding: 1.5rem;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 249, 255, 0.92));
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(215, 226, 241, 0.9);
+      transform-style: preserve-3d;
+      animation: tiltCard 8s ease-in-out infinite;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -20% -30% auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(110, 231, 183, 0.45), transparent 70%);
+      filter: blur(10px);
+    }
+
+    .equation-scene {
+      position: relative;
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+    }
+
+    .cube-stack {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      transform-style: preserve-3d;
+      animation: spinScene 16s linear infinite;
+    }
+
+    .math-tile {
+      position: absolute;
+      inset: 50%;
+      width: 130px;
+      height: 130px;
+      margin: -65px;
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(45, 116, 255, 0.18);
+      box-shadow: 0 18px 34px rgba(45, 116, 255, 0.14);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+    }
+
+    .front { transform: translateZ(90px); }
+    .back { transform: rotateY(180deg) translateZ(90px); }
+    .left { transform: rotateY(-90deg) translateZ(90px); }
+    .right { transform: rotateY(90deg) translateZ(90px); }
+    .top { transform: rotateX(90deg) translateZ(90px); }
+    .bottom { transform: rotateX(-90deg) translateZ(90px); }
+
+    .pulse-ring {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      border: 2px dashed rgba(45, 116, 255, 0.18);
+      animation: pulseRing 4s ease-in-out infinite;
+    }
+
+    .section-card {
+      margin-top: 2rem;
+      padding: 2rem;
+      border-radius: var(--radius-xl);
+      background: var(--panel);
+      border: 1px solid rgba(215, 226, 241, 0.85);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+    }
+
+    .section-heading p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.6;
+    }
+
+    .calculator-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.3rem;
+      box-shadow: 0 18px 38px rgba(38, 72, 128, 0.08);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      font: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus {
+      border-color: rgba(45, 116, 255, 0.5);
+      box-shadow: 0 0 0 4px rgba(45, 116, 255, 0.12);
+    }
+
+    .toolbar,
+    .student-mode,
+    .step-controls,
+    .footer-actions {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .student-mode {
+      justify-content: space-between;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(110, 231, 183, 0.1));
+    }
+
+    .switch {
+      position: relative;
+      width: 66px;
+      height: 36px;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #c8d7ef;
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      left: 4px;
+      top: 4px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(30px);
+    }
+
+    .validation {
+      min-height: 58px;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 18px;
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .validation.error {
+      border-color: rgba(255, 122, 143, 0.34);
+      background: rgba(255, 122, 143, 0.08);
+      color: #a33d51;
+    }
+
+    .validation.success {
+      border-color: rgba(110, 231, 183, 0.48);
+      background: rgba(110, 231, 183, 0.12);
+      color: #1b6d53;
+    }
+
+    .answer-card {
+      padding: 1rem;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border: 1px solid var(--line);
+      margin-top: 1rem;
+    }
+
+    .answer-line {
+      margin: 0.45rem 0;
+      line-height: 1.6;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .step-card {
+      padding: 1rem;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
+    }
+
+    .step-card.active {
+      border-color: rgba(45, 116, 255, 0.45);
+      box-shadow: 0 14px 28px rgba(45, 116, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .step-title {
+      margin: 0 0 0.4rem;
+      font-weight: 700;
+    }
+
+    .step-desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .long-division {
+      margin-top: 1rem;
+      padding: 1.2rem;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(245, 249, 255, 0.96)),
+        repeating-linear-gradient(180deg, transparent, transparent 29px, rgba(45, 116, 255, 0.05) 30px);
+      border: 1px solid var(--line);
+      overflow-x: auto;
+      min-height: 320px;
+    }
+
+    .division-top {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+      padding-top: 1rem;
+      align-items: start;
+      min-width: 290px;
+    }
+
+    .divisor {
+      font-size: 2rem;
+      font-weight: 700;
+      padding-top: 1.3rem;
+      text-align: right;
+      min-width: 52px;
+    }
+
+    .dividend-wrap {
+      position: relative;
+      border-top: 4px solid var(--text);
+      border-left: 4px solid var(--text);
+      padding: 0.7rem 0.8rem 0 0.8rem;
+      min-width: 180px;
+    }
+
+    .quotient {
+      position: absolute;
+      top: -2.2rem;
+      left: 0.7rem;
+      font-size: 2rem;
+      letter-spacing: 0.4rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .dividend-digits {
+      font-size: 2rem;
+      letter-spacing: 0.4rem;
+      font-weight: 700;
+    }
+
+    .digit {
+      display: inline-block;
+      min-width: 1ch;
+      border-radius: 10px;
+      padding: 0 0.1rem;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .digit.active {
+      background: rgba(246, 196, 83, 0.3);
+      color: #9b6700;
+    }
+
+    .work-area {
+      display: grid;
+      gap: 0.8rem;
+      min-width: 290px;
+    }
+
+    .work-row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(18px, 1fr));
+      gap: 0.25rem;
+      align-items: center;
+      min-height: 30px;
+      font-family: "Courier New", monospace;
+      font-size: 1.05rem;
+    }
+
+    .work-cell {
+      min-height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--text);
+    }
+
+    .work-cell.highlight {
+      background: rgba(45, 116, 255, 0.12);
+      border: 1px solid rgba(45, 116, 255, 0.2);
+    }
+
+    .work-cell.subtle {
+      color: rgba(31, 42, 68, 0.38);
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .legend-marker {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(45, 116, 255, 0.12);
+      border: 1px solid rgba(45, 116, 255, 0.2);
+    }
+
+    .mini-note {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.96rem;
+    }
+
+    footer {
+      width: min(1200px, 92vw);
+      margin: 0 auto 2rem;
+      padding: 1.2rem 0 0;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+      25% { transform: translate3d(12px, -18px, 30px) rotateX(18deg) rotateY(12deg); }
+      50% { transform: translate3d(-10px, 14px, -10px) rotateX(-12deg) rotateY(18deg); }
+      75% { transform: translate3d(18px, 8px, 20px) rotateX(10deg) rotateY(-10deg); }
+    }
+
+    @keyframes spinScene {
+      from { transform: rotateX(-18deg) rotateY(0deg); }
+      to { transform: rotateX(-18deg) rotateY(360deg); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.92); opacity: 0.35; }
+      50% { transform: scale(1.04); opacity: 0.75; }
+    }
+
+    @keyframes tiltCard {
+      0%, 100% { transform: rotateX(2deg) rotateY(-4deg); }
+      50% { transform: rotateX(-2deg) rotateY(4deg); }
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .calculator-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 1rem;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .site-header,
+      .section-heading,
+      .student-mode,
+      footer {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy h1 {
+        font-size: clamp(2.3rem, 10vw, 4rem);
+      }
+
+      .equation-scene {
+        min-height: 320px;
+      }
+
+      .cube-stack {
+        width: 220px;
+        height: 220px;
+      }
+
+      .math-tile {
+        width: 110px;
+        height: 110px;
+        margin: -55px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="floating-grid"></div>
+    <div class="math-orbs" aria-hidden="true">
+      <div class="orb one" data-symbol="÷"></div>
+      <div class="orb two" data-symbol="q"></div>
+      <div class="orb three" data-symbol="r"></div>
+      <div class="orb four" data-symbol="="></div>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#top">
+        <span class="brand-mark">÷</span>
+        <span>Division Algorithm Lab</span>
+      </a>
+      <nav class="nav-links">
+        <button class="btn-secondary" type="button" data-scroll-target="top">Home</button>
+        <button class="btn-secondary" type="button" data-scroll-target="calculator">Calculator</button>
+        <button class="btn-secondary" type="button" id="showExampleNav">Load Example</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p style="letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--blue); margin-bottom: 1rem;">
+            Division can feel visual, calm, and fun
+          </p>
+          <h1>Solve the division algorithm with a page that thinks like math paper.</h1>
+          <p>
+            Explore quotient and remainder, watch each long-division step appear in order, and switch between quick answers and student-friendly explanations whenever you want.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" data-scroll-target="calculator">Start Solving</button>
+            <button class="btn btn-accent" type="button" id="heroExampleButton">See an Example</button>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="equation-scene" aria-hidden="true">
+            <div class="pulse-ring"></div>
+            <div class="cube-stack">
+              <div class="math-tile front">a = bq + r</div>
+              <div class="math-tile back">84 ÷ 6</div>
+              <div class="math-tile left">q = 14</div>
+              <div class="math-tile right">r = 0</div>
+              <div class="math-tile top">2 4 6 8</div>
+              <div class="math-tile bottom">step by step</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="calculator" class="section-card">
+        <div class="section-heading">
+          <div>
+            <h2>Calculator Page</h2>
+            <p>Enter whole numbers, get instant validation, then choose between a quick answer or a detailed learning mode.</p>
+          </div>
+        </div>
+
+        <div class="calculator-layout">
+          <div class="panel">
+            <div class="input-grid">
+              <div class="field">
+                <label for="dividendInput">Dividend (a)</label>
+                <input id="dividendInput" type="number" inputmode="numeric" placeholder="Example:">
+              </div>
+              <div class="field">
+                <label for="divisorInput">Divisor (b)</label>
+                <input id="divisorInput" type="number" inputmode="numeric" placeholder="Example:">
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <button class="btn btn-secondary" type="button" id="exampleButton">Use Example</button>
+              <button class="btn btn-secondary" type="button" id="clearButton">Clear</button>
+            </div>
+
+            <div class="student-mode">
+              <div>
+                <strong>Student Mode</strong>
+                <div class="mini-note">Turn this on for simpler wording and a more detailed explanation.</div>
+              </div>
+              <label class="switch" aria-label="Toggle student mode">
+                <input id="studentModeToggle" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="validationMessage" class="validation">
+              Enter a whole-number dividend and a non-zero whole-number divisor. This tool uses the division algorithm: <strong>a = bq + r</strong>.
+            </div>
+
+            <div class="answer-card">
+              <h3 style="margin-top: 0;">Answer</h3>
+              <div id="answerOutput" class="mini-note">Your quotient, remainder, and explanation will appear here.</div>
+            </div>
+
+            <div class="step-controls" style="margin-top: 1rem;">
+              <button class="btn btn-secondary" type="button" id="prevStepButton">Previous Step</button>
+              <button class="btn btn-secondary" type="button" id="nextStepButton">Next Step</button>
+              <button class="btn btn-accent" type="button" id="jumpToCurrentButton">Highlight Current Step</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top: 0;">Visual Long Division</h3>
+            <p class="mini-note">The active step is highlighted in both the explanation list and the long-division work area.</p>
+
+            <div id="longDivisionOutput" class="long-division">
+              <p class="mini-note">Solve a problem to generate the long-division paper view.</p>
+            </div>
+
+            <div class="legend">
+              <span><span class="legend-marker"></span> Active calculation step</span>
+              <span>Blue boxes show the values used in the current step.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 1.4rem;">
+          <h3 style="margin-top: 0;">Step-by-Step Breakdown</h3>
+          <div id="stepsOutput" class="step-list">
+            <div class="step-card">
+              <p class="step-title">Waiting for input</p>
+              <p class="step-desc">Once you solve a problem, each division step will appear here in order.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>Built for learning quotient, remainder, and long division in one playful interface.</div>
+      <div class="footer-actions">
+        <button class="btn btn-secondary" type="button" data-scroll-target="top">Back To Top</button>
+        <button class="btn btn-secondary" type="button" data-scroll-target="calculator">Open Calculator</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const defaultValidationMessage = 'Enter a whole-number dividend and a non-zero whole-number divisor. This tool uses the division algorithm: <strong>a = bq + r</strong>.';
+    const defaultAnswerMessage = "Your quotient, remainder, and explanation will appear here.";
+    const defaultLongDivisionMessage = '<p class="mini-note">Solve a problem to generate the long-division paper view.</p>';
+    const defaultStepsMessage = [
+      '<div class="step-card">',
+      '<p class="step-title">Waiting for input</p>',
+      '<p class="step-desc">Once you solve a problem, each division step will appear here in order.</p>',
+      "</div>"
+    ].join("");
+
+    const dividendInput = $("dividendInput");
+    const divisorInput = $("divisorInput");
+    const validationMessage = $("validationMessage");
+    const answerOutput = $("answerOutput");
+    const stepsOutput = $("stepsOutput");
+    const longDivisionOutput = $("longDivisionOutput");
+    const studentModeToggle = $("studentModeToggle");
+    const exampleButton = $("exampleButton");
+    const clearButton = $("clearButton");
+    const prevStepButton = $("prevStepButton");
+    const nextStepButton = $("nextStepButton");
+    const jumpToCurrentButton = $("jumpToCurrentButton");
+    const heroExampleButton = $("heroExampleButton");
+    const showExampleNav = $("showExampleNav");
+
+    const createEmptyState = () => ({
+      dividend: null,
+      divisor: null,
+      quotient: null,
+      remainder: null,
+      steps: [],
+      activeStepIndex: 0
+    });
+
+    let currentState = createEmptyState();
+
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.querySelectorAll("[data-scroll-target]").forEach((button) => {
+      button.addEventListener("click", () => {
+        scrollToSection(button.dataset.scrollTarget);
+      });
+    });
+
+    function setValidation(message, type) {
+      validationMessage.className = "validation";
+      if (type) {
+        validationMessage.classList.add(type);
+      }
+      validationMessage.innerHTML = message;
+    }
+
+    function isWholeNumber(value) {
+      return Number.isInteger(value);
+    }
+
+    function validateInputs() {
+      const dividendValue = Number(dividendInput.value);
+      const divisorValue = Number(divisorInput.value);
+
+      if (dividendInput.value === "" || divisorInput.value === "") {
+        setValidation(defaultValidationMessage, "");
+        return null;
+      }
+
+      if (!Number.isFinite(dividendValue) || !Number.isFinite(divisorValue)) {
+        setValidation("Please enter valid numbers in both input boxes.", "error");
+        return null;
+      }
+
+      if (!isWholeNumber(dividendValue) || !isWholeNumber(divisorValue)) {
+        setValidation("The division algorithm is usually taught with whole numbers. Please use integers only.", "error");
+        return null;
+      }
+
+      if (divisorValue === 0) {
+        setValidation("The divisor cannot be zero, because division by zero is undefined.", "error");
+        return null;
+      }
+
+      if (dividendValue < 0 || divisorValue < 0) {
+        setValidation("For this learning view, use non-negative whole numbers so the long division layout stays clear.", "error");
+        return null;
+      }
+
+      setValidation("Looks good. The answer updates instantly as you type.", "success");
+      return { dividend: dividendValue, divisor: divisorValue };
+    }
+
+    function createDivisionSteps(dividend, divisor) {
+      const quotient = Math.floor(dividend / divisor);
+      const remainder = dividend % divisor;
+      const digits = String(dividend).split("").map(Number);
+      const rawSteps = [];
+      let partial = 0;
+      let processedLength = 0;
+      let quotientStarted = false;
+
+      digits.forEach((digit, digitIndex) => {
+        partial = partial * 10 + digit;
+        processedLength += 1;
+
+        if (partial < divisor && !quotientStarted && digitIndex !== digits.length - 1) {
+          return;
+        }
+
+        const quotientDigit = Math.floor(partial / divisor);
+        const product = quotientDigit * divisor;
+        const afterSubtract = partial - product;
+        const partialString = String(partial);
+
+        rawSteps.push({
+          title: "Step " + (rawSteps.length + 1),
+          shortText: partial + " ÷ " + divisor + " = " + quotientDigit + ", subtract " + product + ", remainder now " + afterSubtract + ".",
+          studentText: "We look at " + partial + ". " + divisor + " fits into " + partial + " exactly " + quotientDigit + " time" + (quotientDigit === 1 ? "" : "s") + ". Put " + quotientDigit + " in the quotient, subtract " + product + ", and " + afterSubtract + " is left over at this stage.",
+          digitIndex,
+          partial,
+          quotientDigit,
+          product,
+          afterSubtract,
+          workRows: [
+            { value: partialString, start: Math.max(0, processedLength - partialString.length) },
+            { value: String(product), start: Math.max(0, processedLength - String(product).length) },
+            { value: String(afterSubtract), start: Math.max(0, processedLength - String(afterSubtract).length) }
+          ]
+        });
+
+        partial = afterSubtract;
+        quotientStarted = true;
+      });
+
+      if (!rawSteps.length) {
+        rawSteps.push({
+          title: "Single comparison",
+          shortText: divisor + " does not fit into " + dividend + ", so the quotient is 0 and the remainder is " + dividend + ".",
+          studentText: "The divisor is larger than the dividend, so we cannot divide even once. That means the quotient is 0 and the remainder is the whole dividend.",
+          digitIndex: String(dividend).length - 1,
+          partial: dividend,
+          quotientDigit: 0,
+          product: 0,
+          afterSubtract: dividend,
+          workRows: [
+            { value: String(dividend), start: 0 },
+            { value: "0", start: Math.max(0, String(dividend).length - 1) },
+            { value: String(dividend), start: 0 }
+          ]
+        });
+      }
+
+      return {
+        quotient,
+        remainder,
+        steps: rawSteps
+      };
+    }
+
+    function renderAnswer() {
+      if (currentState.dividend === null) {
+        answerOutput.innerHTML = defaultAnswerMessage;
+        return;
+      }
+
+      const studentMode = studentModeToggle.checked;
+      const equation = currentState.dividend + " = (" + currentState.divisor + " × " + currentState.quotient + ") + " + currentState.remainder;
+
+      if (studentMode) {
+        answerOutput.innerHTML = [
+          '<p class="answer-line"><strong>Quotient:</strong> ' + currentState.quotient + "</p>",
+          '<p class="answer-line"><strong>Remainder:</strong> ' + currentState.remainder + "</p>",
+          '<p class="answer-line">This means if you make groups of ' + currentState.divisor + " from " + currentState.dividend + ", you can build " + currentState.quotient + " full groups and still have " + currentState.remainder + " left.</p>",
+          '<p class="answer-line"><strong>Division algorithm check:</strong> ' + equation + "</p>"
+        ].join("");
+      } else {
+        answerOutput.innerHTML = [
+          '<p class="answer-line"><strong>Quotient:</strong> ' + currentState.quotient + "</p>",
+          '<p class="answer-line"><strong>Remainder:</strong> ' + currentState.remainder + "</p>",
+          '<p class="answer-line"><strong>Check:</strong> ' + equation + "</p>"
+        ].join("");
+      }
+    }
+
+    function buildRowCells(value, start, highlight) {
+      const totalColumns = Math.max(12, String(currentState.dividend).length + 4);
+      const cells = Array.from({ length: totalColumns }, () => '<div class="work-cell subtle"></div>');
+
+      String(value).split("").forEach((char, index) => {
+        const cellIndex = start + index;
+        if (cellIndex < totalColumns) {
+          cells[cellIndex] = '<div class="work-cell' + (highlight ? " highlight" : "") + '">' + char + "</div>";
+        }
+      });
+
+      return '<div class="work-row">' + cells.join("") + "</div>";
+    }
+
+    function renderLongDivision() {
+      if (currentState.dividend === null) {
+        longDivisionOutput.innerHTML = defaultLongDivisionMessage;
+        return;
+      }
+
+      const activeStep = currentState.steps[currentState.activeStepIndex];
+      const dividendDigits = String(currentState.dividend).split("");
+      const quotientDigits = String(currentState.quotient).split("");
+
+      const topDigits = dividendDigits.map((digit, index) => {
+        const isActive = index <= activeStep.digitIndex;
+        return '<span class="digit' + (isActive ? " active" : "") + '">' + digit + "</span>";
+      }).join("");
+
+      const workRows = currentState.steps.map((step, index) => {
+        const active = index === currentState.activeStepIndex;
+        return step.workRows.map((row) => buildRowCells(row.value, row.start + 2, active)).join("");
+      }).join("");
+
+      longDivisionOutput.innerHTML = [
+        '<div class="division-top">',
+        '<div class="divisor">' + currentState.divisor + "</div>",
+        '<div class="dividend-wrap">',
+        '<div class="quotient">' + quotientDigits.join(" ") + "</div>",
+        '<div class="dividend-digits">' + topDigits + "</div>",
+        "</div>",
+        "</div>",
+        '<div class="work-area">' + workRows + "</div>",
+        '<p class="mini-note" style="margin-top: 1rem;"><strong>Current focus:</strong> ' + (studentModeToggle.checked ? activeStep.studentText : activeStep.shortText) + "</p>"
+      ].join("");
+    }
+
+    function renderSteps() {
+      if (currentState.dividend === null) {
+        stepsOutput.innerHTML = defaultStepsMessage;
+        return;
+      }
+
+      const studentMode = studentModeToggle.checked;
+      stepsOutput.innerHTML = currentState.steps.map((step, index) => {
+        return [
+          '<button class="step-card' + (index === currentState.activeStepIndex ? " active" : "") + '" type="button" data-step-index="' + index + '">',
+          '<p class="step-title">' + step.title + "</p>",
+          '<p class="step-desc">' + (studentMode ? step.studentText : step.shortText) + "</p>",
+          "</button>"
+        ].join("");
+      }).join("");
+
+      document.querySelectorAll("[data-step-index]").forEach((button) => {
+        button.addEventListener("click", () => {
+          currentState.activeStepIndex = Number(button.dataset.stepIndex);
+          renderAllOutputs();
+        });
+      });
+    }
+
+    function renderAllOutputs() {
+      renderAnswer();
+      renderSteps();
+      renderLongDivision();
+    }
+
+    function getRandomInteger(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateRandomExample() {
+      const divisor = getRandomInteger(2, 25);
+      const quotient = getRandomInteger(2, 40);
+      const remainder = getRandomInteger(0, divisor - 1);
+      const dividend = (divisor * quotient) + remainder;
+
+      return { dividend, divisor };
+    }
+
+    function setExamplePlaceholders(example) {
+      dividendInput.placeholder = "Example: " + example.dividend;
+      divisorInput.placeholder = "Example: " + example.divisor;
+    }
+
+    function refreshExamplePlaceholders() {
+      setExamplePlaceholders(generateRandomExample());
+    }
+
+    function loadExample() {
+      const example = generateRandomExample();
+      dividendInput.value = String(example.dividend);
+      divisorInput.value = String(example.divisor);
+      refreshExamplePlaceholders();
+      updateSolution();
+      scrollToSection("calculator");
+    }
+
+    function clearAll() {
+      dividendInput.value = "";
+      divisorInput.value = "";
+      currentState = createEmptyState();
+      studentModeToggle.checked = false;
+      setValidation(defaultValidationMessage, "");
+      renderAllOutputs();
+    }
+
+    function moveStep(direction) {
+      if (!currentState.steps.length) {
+        return;
+      }
+
+      const nextIndex = currentState.activeStepIndex + direction;
+      currentState.activeStepIndex = Math.max(0, Math.min(currentState.steps.length - 1, nextIndex));
+      renderAllOutputs();
+    }
+
+    function highlightCurrentStep() {
+      const activeCard = document.querySelector(".step-card.active");
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function updateSolution() {
+      const validated = validateInputs();
+
+      if (!validated) {
+        currentState = createEmptyState();
+        renderAllOutputs();
+        return;
+      }
+
+      const result = createDivisionSteps(validated.dividend, validated.divisor);
+      currentState = {
+        dividend: validated.dividend,
+        divisor: validated.divisor,
+        quotient: result.quotient,
+        remainder: result.remainder,
+        steps: result.steps,
+        activeStepIndex: 0
+      };
+
+      renderAllOutputs();
+    }
+
+    [dividendInput, divisorInput].forEach((input) => {
+      input.addEventListener("input", updateSolution);
+    });
+
+    studentModeToggle.addEventListener("change", renderAllOutputs);
+    exampleButton.addEventListener("click", loadExample);
+    clearButton.addEventListener("click", clearAll);
+    prevStepButton.addEventListener("click", () => moveStep(-1));
+    nextStepButton.addEventListener("click", () => moveStep(1));
+    jumpToCurrentButton.addEventListener("click", highlightCurrentStep);
+    heroExampleButton.addEventListener("click", loadExample);
+    showExampleNav.addEventListener("click", loadExample);
+
+    refreshExamplePlaceholders();
+  </script>
+</body>
+</html>
